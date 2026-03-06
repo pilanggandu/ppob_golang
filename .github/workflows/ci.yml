@@ -95,6 +95,12 @@ jobs:
           ./scripts/pin-digests.sh golang:1.25.5-alpine gcr.io/distroless/static-debian12
           GOBUILDER_IMAGE=$(grep '^GOBUILDER_IMAGE=' pinned-digests.env | cut -d'=' -f2-)
           DISTROLESS_IMAGE=$(grep '^DISTROLESS_IMAGE=' pinned-digests.env | cut -d'=' -f2-)
+          # fail if placeholders remain
+          if grep -q 'REPLACE_WITH' pinned-digests.env; then
+            echo "Pinned digests contain placeholders — failing CI" >&2
+            cat pinned-digests.env >&2
+            exit 1
+          fi
           echo "GOBUILDER_IMAGE=$GOBUILDER_IMAGE" >> $GITHUB_ENV
           echo "DISTROLESS_IMAGE=$DISTROLESS_IMAGE" >> $GITHUB_ENV
 
