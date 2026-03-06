@@ -1,0 +1,19 @@
+# Binaries
+bin/
+
+# Git
+.git
+
+# Editor files
+.vscode/
+*.swp
+
+# Build
+_output/
+vendor/
+
+# Go
+*.exe
+*.dll
+*.so
+*.dylib
