@@ -1,15 +1,16 @@
 package server
 
 import (
+	"context"
 	"log"
-	"os"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/pilanggandu/ppob/internal/handlers"
 	"github.com/redis/go-redis/v9"
-	"context"
-	"time"
 )
 
 func Run(addr string) error {
@@ -49,8 +50,37 @@ func Run(addr string) error {
 		IdleTimeout:  120 * time.Second,
 	}
 
-	log.Printf("Server is running on http://%s", addr)
-	return srv.ListenAndServe()
+	// Start server in background and handle graceful shutdown
+	errCh := make(chan error, 1)
+	go func() {
+		log.Printf("Server is running on http://%s", addr)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			errCh <- err
+		}
+		close(errCh)
+	}()
+
+	// Listen for interrupt/terminate signals
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case <-stop:
+		log.Println("shutting down server...")
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		// shutdown server
+		if err := srv.Shutdown(ctx); err != nil {
+			return err
+		}
+		// close redis client if initialized
+		if rdb != nil {
+			_ = rdb.Close()
+		}
+		return nil
+	case err := <-errCh:
+		return err
+	}
 }
 
 func loggingMiddleware(next http.Handler) http.Handler {

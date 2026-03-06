@@ -31,7 +31,9 @@ jobs:
             ${{ runner.os }}-go-${{ matrix.go }}-
 
       - name: Download dependencies
-        run: go mod download
+        run: |
+          go mod download
+          go mod tidy
 
       - name: Check formatting
         run: |
