@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"io"
@@ -11,7 +11,7 @@ import (
 func TestRootHandler(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rr := httptest.NewRecorder()
-	rootHandler(rr, req)
+	RootHandler(rr, req)
 
 	res := rr.Result()
 	defer res.Body.Close()
@@ -28,7 +28,7 @@ func TestRootHandler(t *testing.T) {
 func TestPingHandler(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
 	rr := httptest.NewRecorder()
-	pingHandler(rr, req)
+	PingHandler(rr, req)
 
 	res := rr.Result()
 	defer res.Body.Close()
