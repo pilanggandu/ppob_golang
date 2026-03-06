@@ -1,4 +1,5 @@
-FROM golang:1.25.5-alpine AS build
+ARG GOBUILDER_IMAGE="golang:1.25.5-alpine@sha256:REPLACE_WITH_GOLANG_DIGEST"
+FROM ${GOBUILDER_IMAGE} AS build
 
 WORKDIR /src
 
@@ -17,7 +18,8 @@ COPY . .
 # Build statically for small final image
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags='-s -w' -o /ppob .
 
-FROM gcr.io/distroless/static-debian12
+ARG DISTROLESS_IMAGE="gcr.io/distroless/static-debian12@sha256:REPLACE_WITH_DISTROLESS_DIGEST"
+FROM ${DISTROLESS_IMAGE}
 
 # copy CA certs from build stage for TLS
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
