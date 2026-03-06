@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./:/src:cached
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    command: ["-c", ".air.toml"]
+    working_dir: /src
+    environment:
+      - GO111MODULE=on
+    stdin_open: true
+    tty: true

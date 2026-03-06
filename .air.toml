@@ -1,0 +1,11 @@
+# minimal air config
+root = "."
+
+[build]
+  cmd = "go build -o tmp/app ./..."
+  bin = "tmp/app"
+  include_ext = ["go","tpl","tmpl","html"]
+  delay = 100
+
+[log]
+  time = true
