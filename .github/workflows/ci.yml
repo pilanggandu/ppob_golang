@@ -90,7 +90,14 @@ jobs:
         uses: docker/setup-buildx-action@v2
 
       - name: Build image
-        run: docker build -t pilanggandu/ppob:ci .
+        run: |
+          chmod +x ./scripts/pin-digests.sh
+          ./scripts/pin-digests.sh golang:1.25.5-alpine gcr.io/distroless/static-debian12
+          source ./pinned-digests.env
+          echo "Using GOBUILDER_IMAGE=$GOBUILDER_IMAGE"
+          echo "Using DISTROLESS_IMAGE=$DISTROLESS_IMAGE"
+          docker build --build-arg GOBUILDER_IMAGE="${GOBUILDER_IMAGE}" \
+            --build-arg DISTROLESS_IMAGE="${DISTROLESS_IMAGE}" -t pilanggandu/ppob:ci .
 
       - name: Run Trivy scan
         uses: aquasecurity/trivy-action@master
