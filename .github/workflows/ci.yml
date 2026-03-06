@@ -89,15 +89,26 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 
-      - name: Build image
+      - name: Pin base image digests and export
         run: |
           chmod +x ./scripts/pin-digests.sh
           ./scripts/pin-digests.sh golang:1.25.5-alpine gcr.io/distroless/static-debian12
-          source ./pinned-digests.env
-          echo "Using GOBUILDER_IMAGE=$GOBUILDER_IMAGE"
-          echo "Using DISTROLESS_IMAGE=$DISTROLESS_IMAGE"
-          docker build --build-arg GOBUILDER_IMAGE="${GOBUILDER_IMAGE}" \
-            --build-arg DISTROLESS_IMAGE="${DISTROLESS_IMAGE}" -t pilanggandu/ppob:ci .
+          GOBUILDER_IMAGE=$(grep '^GOBUILDER_IMAGE=' pinned-digests.env | cut -d'=' -f2-)
+          DISTROLESS_IMAGE=$(grep '^DISTROLESS_IMAGE=' pinned-digests.env | cut -d'=' -f2-)
+          echo "GOBUILDER_IMAGE=$GOBUILDER_IMAGE" >> $GITHUB_ENV
+          echo "DISTROLESS_IMAGE=$DISTROLESS_IMAGE" >> $GITHUB_ENV
+
+      - name: Build image with cache
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: false
+          tags: pilanggandu/ppob:ci
+          build-args: |
+            GOBUILDER_IMAGE=${{ env.GOBUILDER_IMAGE }}
+            DISTROLESS_IMAGE=${{ env.DISTROLESS_IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Run Trivy scan
         uses: aquasecurity/trivy-action@master
