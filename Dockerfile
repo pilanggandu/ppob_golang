@@ -2,8 +2,8 @@ FROM golang:1.25.5-alpine AS build
 
 WORKDIR /src
 
-# Install git for fetching modules if needed
-RUN apk add --no-cache git
+# Install git for fetching modules if needed, and ca-certificates to copy into final image
+RUN apk add --no-cache git ca-certificates
 
 COPY go.mod go.sum ./
 RUN go mod download
@@ -13,9 +13,10 @@ COPY . .
 # Build statically for small final image
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags='-s -w' -o /ppob .
 
-FROM alpine:3.18
-RUN apk add --no-cache ca-certificates
+FROM gcr.io/distroless/static-debian12
 
+# copy CA certs from build stage for TLS
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /ppob /ppob
 
 EXPOSE 8080
