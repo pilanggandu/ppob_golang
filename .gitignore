@@ -1,0 +1,8 @@
+/bin/
+/pkg/
+vendor/
+*.exe
+*.dll
+*.so
+*.dylib
+*.log
